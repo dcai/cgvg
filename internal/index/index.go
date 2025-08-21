@@ -25,7 +25,7 @@ func (e Entry) String() string {
 func WriteAtomic(path string, entries []Entry) error {
 	// Sort and deduplicate entries
 	sorted := SortAndUnique(entries)
-	
+
 	// Write to temporary file first
 	tmpFile := path + ".tmp"
 	f, err := os.Create(tmpFile)
@@ -33,23 +33,23 @@ func WriteAtomic(path string, entries []Entry) error {
 		return fmt.Errorf("failed to create temp file: %w", err)
 	}
 	defer f.Close()
-	
+
 	for _, entry := range sorted {
 		if _, err := fmt.Fprintln(f, entry.String()); err != nil {
 			return fmt.Errorf("failed to write entry: %w", err)
 		}
 	}
-	
+
 	if err := f.Close(); err != nil {
 		return fmt.Errorf("failed to close temp file: %w", err)
 	}
-	
+
 	// Atomic rename
 	if err := os.Rename(tmpFile, path); err != nil {
 		os.Remove(tmpFile) // cleanup on failure
 		return fmt.Errorf("failed to rename temp file: %w", err)
 	}
-	
+
 	return nil
 }
 
@@ -59,33 +59,33 @@ func ReadAll(path string) ([]Entry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to read index file: %w", err)
 	}
-	
+
 	lines := strings.Split(strings.TrimSpace(string(content)), "\n")
 	if len(lines) == 1 && lines[0] == "" {
 		return []Entry{}, nil
 	}
-	
+
 	var entries []Entry
 	for i, line := range lines {
 		if line == "" {
 			continue
 		}
-		
+
 		parts := strings.SplitN(line, ":", 4)
 		if len(parts) < 4 {
 			return nil, fmt.Errorf("invalid entry at line %d: %s", i+1, line)
 		}
-		
+
 		lineNum, err := strconv.Atoi(parts[1])
 		if err != nil {
 			return nil, fmt.Errorf("invalid line number at line %d: %s", i+1, line)
 		}
-		
+
 		col, err := strconv.Atoi(parts[2])
 		if err != nil {
 			return nil, fmt.Errorf("invalid column at line %d: %s", i+1, line)
 		}
-		
+
 		entries = append(entries, Entry{
 			Path: parts[0],
 			Line: lineNum,
@@ -93,7 +93,7 @@ func ReadAll(path string) ([]Entry, error) {
 			Text: parts[3],
 		})
 	}
-	
+
 	return entries, nil
 }
 
@@ -103,11 +103,11 @@ func GetEntry(path string, index int) (*Entry, error) {
 	if err != nil {
 		return nil, err
 	}
-	
+
 	if index < 1 || index > len(entries) {
 		return nil, fmt.Errorf("index %d out of range (1-%d)", index, len(entries))
 	}
-	
+
 	return &entries[index-1], nil
 }
 
@@ -116,7 +116,7 @@ func SortAndUnique(entries []Entry) []Entry {
 	if len(entries) == 0 {
 		return entries
 	}
-	
+
 	// Sort by path, then line, then column
 	sort.Slice(entries, func(i, j int) bool {
 		a, b := entries[i], entries[j]
@@ -128,11 +128,11 @@ func SortAndUnique(entries []Entry) []Entry {
 		}
 		return a.Col < b.Col
 	})
-	
+
 	// Remove duplicates by path+line (keep first occurrence)
 	var unique []Entry
 	seen := make(map[string]bool)
-	
+
 	for _, entry := range entries {
 		key := fmt.Sprintf("%s:%d", entry.Path, entry.Line)
 		if !seen[key] {
@@ -140,6 +140,6 @@ func SortAndUnique(entries []Entry) []Entry {
 			unique = append(unique, entry)
 		}
 	}
-	
+
 	return unique
 }

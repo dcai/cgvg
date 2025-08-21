@@ -18,11 +18,11 @@ func OpenByToken(indexPath, token string) error {
 	if _, err := os.Stat(indexPath); os.IsNotExist(err) {
 		return fmt.Errorf("index file not found at %s - run 'cg <pattern>' first", indexPath)
 	}
-	
+
 	// Try to parse as numeric first, then as encoded token
 	var lineNumber int
 	var err error
-	
+
 	if num, parseErr := strconv.Atoi(token); parseErr == nil {
 		lineNumber = num
 	} else {
@@ -31,13 +31,13 @@ func OpenByToken(indexPath, token string) error {
 			return fmt.Errorf("invalid token '%s': %w", token, err)
 		}
 	}
-	
+
 	// Get entry from index
 	entry, err := index.GetEntry(indexPath, lineNumber)
 	if err != nil {
 		return fmt.Errorf("failed to get entry: %w", err)
 	}
-	
+
 	// Open in editor
 	return openInEditor(*entry)
 }
@@ -48,12 +48,12 @@ func openInEditor(entry index.Entry) error {
 	if editor == "" {
 		editor = "vi" // fallback
 	}
-	
+
 	// Build command based on editor type
 	var cmd *exec.Cmd
-	
+
 	editorBase := filepath.Base(strings.Fields(editor)[0])
-	
+
 	switch editorBase {
 	case "code", "code-insiders":
 		// VS Code format: code -g file:line
@@ -78,15 +78,15 @@ func openInEditor(entry index.Entry) error {
 			cmd = exec.Command(editor, lineArg, entry.Path)
 		}
 	}
-	
+
 	// Print command like original vg script
 	fmt.Printf("> %s\n", formatCommand(cmd))
-	
+
 	// Connect to terminal for interactive editing
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-	
+
 	return cmd.Run()
 }
 

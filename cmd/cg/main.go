@@ -17,7 +17,6 @@ type searchFlags struct {
 	noIgnore   bool
 	regex      bool
 	smartCase  bool
-	pager      bool
 	verbose    bool
 	debug      bool
 	maxColumns int
@@ -65,12 +64,12 @@ func parseSearchFlags(args []string) (*searchFlags, []string, error) {
 		maxColumns: 80,
 		smartCase:  true, // default to smart-case like original
 	}
-	
+
 	var patterns []string
-	
+
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
-		
+
 		switch arg {
 		case "-t", "--type":
 			if i+1 >= len(args) {
@@ -84,8 +83,6 @@ func parseSearchFlags(args []string) (*searchFlags, []string, error) {
 			flags.regex = true
 		case "--smart-case":
 			flags.smartCase = true
-		case "-p", "--pager":
-			flags.pager = true
 		case "-v", "--verbose":
 			flags.verbose = true
 		case "--debug":
@@ -106,13 +103,13 @@ func parseSearchFlags(args []string) (*searchFlags, []string, error) {
 			break
 		}
 	}
-	
+
 	return flags, patterns, nil
 }
 
 func searchCommand(flags *searchFlags, patterns []string) error {
 	ctx := context.Background()
-	
+
 	// Build rg arguments
 	rgArgs := rg.BuildArgs(patterns, &rg.Options{
 		Types:      flags.types,
@@ -122,35 +119,35 @@ func searchCommand(flags *searchFlags, patterns []string) error {
 		MaxColumns: flags.maxColumns,
 		Debug:      flags.debug,
 	})
-	
+
 	if flags.verbose {
 		fmt.Fprintf(os.Stderr, "> rg %s\n", rg.ArgsString(rgArgs))
 	}
-	
+
 	// Run ripgrep
 	entries, err := rg.Run(ctx, rgArgs)
 	if err != nil {
 		return fmt.Errorf("ripgrep failed: %w", err)
 	}
-	
+
 	// Sort and deduplicate entries (same logic as index.WriteAtomic)
 	entries = index.SortAndUnique(entries)
-	
+
 	// Write index file
 	indexPath, err := util.GetIndexPath()
 	if err != nil {
 		return fmt.Errorf("failed to get index path: %w", err)
 	}
-	
+
 	if err := index.WriteAtomic(indexPath, entries); err != nil {
 		return fmt.Errorf("failed to write index: %w", err)
 	}
-	
+
 	// Pretty print results
-	if err := pretty.Print(entries, flags.pager, patterns[0]); err != nil {
+	if err := pretty.Print(entries, patterns[0]); err != nil {
 		return fmt.Errorf("failed to print results: %w", err)
 	}
-	
+
 	if flags.verbose {
 		count := len(entries)
 		if count > 0 {
@@ -159,7 +156,7 @@ func searchCommand(flags *searchFlags, patterns []string) error {
 			fmt.Fprintf(os.Stderr, "# nothing found\n")
 		}
 	}
-	
+
 	return nil
 }
 
@@ -168,7 +165,7 @@ func openCommand(token string) error {
 	if err != nil {
 		return fmt.Errorf("failed to get index path: %w", err)
 	}
-	
+
 	return open.OpenByToken(indexPath, token)
 }
 
@@ -182,14 +179,14 @@ Search flags:
   --no-ignore                Don't respect .gitignore files
   --regex                    Treat pattern as regex (default: fixed strings)
   --smart-case               Smart case matching (default: true)
-  -p, --pager                Use pager for output
   -v, --verbose              Verbose output
   --debug                    Debug output
   --max-columns <n>          Limit match line width (default: 80)
 
 Examples:
   cg myfunction              Search for "myfunction"
-  cg -t go -p handleRequest  Search in Go files with pager
+  cg -t go handleRequest     Search in Go files
   cg open a                  Open first result in editor
+  cg func | less             Use pager for long output
 `)
 }

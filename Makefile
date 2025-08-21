@@ -34,6 +34,19 @@ check: fmt vet test
 release:
 	CGO_ENABLED=0 go build -ldflags="-w -s" -o cg ./cmd/cg
 
+# Build for multiple platforms
+release-all:
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -ldflags="-w -s" -o cg-darwin-amd64 ./cmd/cg
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -ldflags="-w -s" -o cg-darwin-arm64 ./cmd/cg
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-w -s" -o cg-linux-amd64 ./cmd/cg
+
+# Create GitHub release
+github-release: release-all
+	@echo "Manual steps for GitHub release:"
+	@echo "1. Create a new release on GitHub"
+	@echo "2. Upload the binaries: cg-*"
+	@echo "3. Update the Homebrew formula with new SHA256"
+
 # Quick smoke test (requires rg to be installed)
 smoke-test: build
 	@echo "Running smoke test..."
@@ -55,14 +68,16 @@ dev: fmt vet test build
 # Show help
 help:
 	@echo "Available targets:"
-	@echo "  build      - Build the cg binary"
-	@echo "  test       - Run all tests"
-	@echo "  fmt        - Format Go code"
-	@echo "  vet        - Run go vet"
-	@echo "  install    - Install to GOPATH/bin"
-	@echo "  clean      - Remove build artifacts"
-	@echo "  check      - Run fmt, vet, and test"
-	@echo "  release    - Build optimized binary"
-	@echo "  smoke-test - Quick functional test"
-	@echo "  dev        - Development workflow (fmt, vet, test, build)"
-	@echo "  help       - Show this help"
+	@echo "  build        - Build the cg binary"
+	@echo "  test         - Run all tests"
+	@echo "  fmt          - Format Go code"
+	@echo "  vet          - Run go vet"
+	@echo "  install      - Install to GOPATH/bin"
+	@echo "  clean        - Remove build artifacts"
+	@echo "  check        - Run fmt, vet, and test"
+	@echo "  release      - Build optimized binary"
+	@echo "  release-all  - Build for multiple platforms"
+	@echo "  github-release - Show steps for GitHub release"
+	@echo "  smoke-test   - Quick functional test"
+	@echo "  dev          - Development workflow (fmt, vet, test, build)"
+	@echo "  help         - Show this help"

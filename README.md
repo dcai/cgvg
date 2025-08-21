@@ -8,7 +8,6 @@ A Go rewrite of the bash `cg`/`vg` scripts that provides fast code search with i
 - **Indexed results**: Creates a sorted, unique index of matches
 - **Pretty display**: Color-coded output with encoded index tokens
 - **Quick open**: Open any result in your editor using simple tokens (a, b, c...)
-- **Pager support**: Optional paging with `less` for large result sets
 - **Editor integration**: Works with vim, neovim, VS Code, and other editors
 
 ## Requirements
@@ -21,16 +20,36 @@ A Go rewrite of the bash `cg`/`vg` scripts that provides fast code search with i
 
 ## Installation
 
+### Quick Install (macOS)
+
+**Option 1: Using Go (requires Go 1.21+)**
 ```bash
-# Build and install
-go build -o cg ./cmd/cg
-# Copy to your PATH, e.g.:
+go install github.com/dcai/cgvg/cmd/cg@latest
+```
+
+**Option 2: Using install script**
+```bash
+curl -sSL https://raw.githubusercontent.com/dcai/cgvg/main/install.sh | bash
+```
+
+**Option 3: Manual build**
+```bash
+git clone https://github.com/dcai/cgvg.git
+cd cgvg
+make build
 cp cg /usr/local/bin/
 ```
 
-Or build directly:
+### Prerequisites
+
+- **ripgrep**: Install with `brew install ripgrep`
+- **Go 1.21+**: Only needed for building from source
+
+### Verify Installation
+
 ```bash
-go install ./cmd/cg
+cg --help
+which cg
 ```
 
 ## Usage
@@ -40,8 +59,11 @@ go install ./cmd/cg
 # Basic search
 cg myfunction
 
-# Search specific file types with pager
-cg -t go -p handleRequest
+# Search specific file types
+cg -t go handleRequest
+
+# Use pager for large results
+cg myfunction | less
 
 # Search without respecting .gitignore
 cg --no-ignore secretkey
@@ -79,7 +101,6 @@ Search flags:
   --no-ignore                Don't respect .gitignore files
   --regex                    Treat pattern as regex (default: fixed strings)
   --smart-case               Smart case matching (default: true)
-  -p, --pager                Use pager for output
   -v, --verbose              Verbose output
   --debug                    Debug output
   --max-columns <n>          Limit match line width (default: 80)
@@ -145,7 +166,7 @@ If you're currently using the bash `cg`/`vg` scripts:
 
 ```bash
 # Search for "handleRequest" in Go files, use pager
-cg -t go -p handleRequest
+cg -t go handleRequest | less
 
 # Output might look like:
 #   a src/server.go 42 func handleRequest(w http.ResponseWriter, r *http.Request) {
@@ -161,4 +182,7 @@ cg --regex "func.*Test.*"
 
 # Search across all files (ignore .gitignore)
 cg --no-ignore apikey
+
+# Use pager for long output
+cg pattern | less
 ```

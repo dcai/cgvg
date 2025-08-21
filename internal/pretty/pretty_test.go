@@ -17,7 +17,7 @@ func TestEncodeNumber(t *testing.T) {
 		{123, "bcd"},
 		{9876543210, "jihgfedcba"},
 	}
-	
+
 	for _, tt := range tests {
 		result := encodeNumber(tt.input)
 		if result != tt.expected {
@@ -43,7 +43,7 @@ func TestDecodeToken(t *testing.T) {
 		{"k", 0, true},  // invalid character
 		{"", 0, true},   // empty token
 	}
-	
+
 	for _, tt := range tests {
 		result, err := DecodeToken(tt.input)
 		if tt.hasError {
@@ -62,7 +62,7 @@ func TestDecodeToken(t *testing.T) {
 
 func TestEncodeDecodeRoundTrip(t *testing.T) {
 	numbers := []int{0, 1, 9, 10, 11, 123, 456, 9876543210}
-	
+
 	for _, num := range numbers {
 		encoded := encodeNumber(num)
 		decoded, err := DecodeToken(encoded)
@@ -87,7 +87,7 @@ func TestTrim(t *testing.T) {
 		{"normal", "normal"},
 		{"", ""},
 	}
-	
+
 	for _, tt := range tests {
 		result := trim(tt.input)
 		if result != tt.expected {

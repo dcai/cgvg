@@ -51,7 +51,7 @@ func TestBuildArgs(t *testing.T) {
 			},
 		},
 	}
-	
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := BuildArgs(tt.patterns, tt.opts)
@@ -94,7 +94,7 @@ func TestParseVimgrepLine(t *testing.T) {
 			hasError: true,
 		},
 	}
-	
+
 	for _, tt := range tests {
 		result, err := parseVimgrepLine(tt.input)
 		if tt.hasError {
@@ -129,7 +129,7 @@ func TestArgsString(t *testing.T) {
 			expected: "simple",
 		},
 	}
-	
+
 	for _, tt := range tests {
 		result := ArgsString(tt.input)
 		if result != tt.expected {

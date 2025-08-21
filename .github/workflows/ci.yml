@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.21'
+    
+    - name: Install ripgrep
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ripgrep
+    
+    - name: Format check
+      run: |
+        gofmt -l .
+        test -z "$(gofmt -l .)"
+    
+    - name: Vet
+      run: go vet ./...
+    
+    - name: Test
+      run: go test ./...
+    
+    - name: Build
+      run: go build ./cmd/cg
+    
+    - name: Smoke test
+      run: |
+        export XDG_STATE_HOME="/tmp/cgvg-test-$$"
+        ./cg --help > /dev/null
+        ./cg "func" > /dev/null 2>&1 || true  # May exit 1 if no matches
+        echo "✅ Smoke test passed"

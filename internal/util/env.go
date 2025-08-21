@@ -16,11 +16,11 @@ func GetIndexPath() (string, error) {
 		}
 		stateHome = filepath.Join(home, ".local", "state")
 	}
-	
+
 	// Ensure directory exists
 	if err := os.MkdirAll(stateHome, 0755); err != nil {
 		return "", fmt.Errorf("failed to create state directory: %w", err)
 	}
-	
+
 	return filepath.Join(stateHome, "cgvg.index"), nil
 }
